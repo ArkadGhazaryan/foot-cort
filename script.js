@@ -34,6 +34,9 @@ const STORAGE = {
   admin: "fca_admin_ok"
 };
 
+const API_BASE = window.location.origin.startsWith("http") ? window.location.origin : "";
+const API_ENABLED = Boolean(API_BASE);
+
 let products = loadProducts();
 let cart = loadCart();
 let currentFilter = document.body.dataset.category || "all";
@@ -68,6 +71,57 @@ function readImageFile(file) {
   });
 }
 
+async function apiGet(path) {
+  if (!API_ENABLED) return null;
+  try {
+    const response = await fetch(`${API_BASE}${path}`);
+    if (!response.ok) throw new Error(`API ${response.status}`);
+    return response.json();
+  } catch (error) {
+    console.warn("API unavailable:", error.message);
+    return null;
+  }
+}
+
+async function syncToApi(path, payload) {
+  if (!API_ENABLED) return;
+  try {
+    await fetch(`${API_BASE}${path}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (error) {
+    console.warn("API sync failed:", error.message);
+  }
+}
+
+async function bootstrapFromApi() {
+  const [apiProducts, apiUsers, apiOrders] = await Promise.all([
+    apiGet("/api/products"),
+    apiGet("/api/users"),
+    apiGet("/api/orders")
+  ]);
+
+  if (Array.isArray(apiProducts) && apiProducts.length) {
+    products = apiProducts.map(({ _id, __v, createdAt, updatedAt, ...product }) => product);
+    localStorage.setItem(STORAGE.products, JSON.stringify(products));
+  }
+
+  if (Array.isArray(apiUsers)) {
+    localStorage.setItem(STORAGE.users, JSON.stringify(apiUsers.map(({ _id, __v, createdAt, updatedAt, ...user }) => user)));
+  }
+
+  if (Array.isArray(apiOrders)) {
+    localStorage.setItem(STORAGE.orders, JSON.stringify(apiOrders.map(({ _id, __v, createdAt, updatedAt, ...order }) => order)));
+  }
+
+  renderProducts();
+  renderCart();
+  renderProfileOrders();
+  updateProfileNav();
+}
+
 function loadProducts() {
   const saved = localStorage.getItem(STORAGE.products);
   if (saved) return JSON.parse(saved);
@@ -77,6 +131,7 @@ function loadProducts() {
 
 function saveProducts() {
   localStorage.setItem(STORAGE.products, JSON.stringify(products));
+  syncToApi("/api/products/sync", { products });
 }
 
 function loadCart() {
@@ -97,6 +152,7 @@ function loadUsers() {
 
 function saveUsers(users) {
   localStorage.setItem(STORAGE.users, JSON.stringify(users));
+  syncToApi("/api/users/sync", { users });
 }
 
 function upsertUser(profile) {
@@ -131,6 +187,7 @@ function loadOrders() {
 
 function saveOrders(orders) {
   localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
+  syncToApi("/api/orders/sync", { orders });
 }
 
 function saveCart() {
@@ -408,6 +465,8 @@ function setupCookie() {
 function setupProfile() {
   const form = document.querySelector("[data-profile-form]");
   const status = document.querySelector("[data-profile-status]");
+  const title = document.querySelector("[data-profile-title]");
+  const submit = document.querySelector("[data-profile-submit]");
   const actions = document.querySelector("[data-profile-actions]");
   const edit = document.querySelector("[data-profile-edit]");
   const logout = document.querySelector("[data-profile-logout]");
@@ -420,6 +479,7 @@ function setupProfile() {
   renderProfileState();
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    const wasLoggedIn = Boolean(loadProfile().loggedIn);
     const data = Object.fromEntries(new FormData(form).entries());
     if (!data.name || !data.phone || !data.password || data.password.length < 4) {
       toast("Заполните имя, телефон и пароль");
@@ -437,7 +497,7 @@ function setupProfile() {
     renderProfileState();
     renderProfileOrders();
     updateProfileNav();
-    toast("Вы вошли в профиль");
+    toast(wasLoggedIn ? "Данные сохранены" : "Вы вошли в профиль");
   });
 
   if (logout) {
@@ -455,6 +515,8 @@ function setupProfile() {
     edit.addEventListener("click", () => {
       form.classList.remove("hidden");
       if (actions) actions.classList.add("hidden");
+      if (title) title.textContent = "Изменить данные";
+      if (submit) submit.textContent = "Сохранить изменения";
     });
   }
 
@@ -466,11 +528,15 @@ function setupProfile() {
       status.innerHTML = `<strong>Вы вошли как ${saved.name || "гость"}</strong><br>${saved.phone || ""}<br>${saved.city || ""} ${saved.address || ""}`;
       if (saved.discount) status.innerHTML += `<br><strong>Персональная скидка: ${saved.discount}%</strong>`;
       form.classList.add("hidden");
+      if (title) title.textContent = "Профиль";
+      if (submit) submit.textContent = "Сохранить изменения";
       if (actions) actions.classList.remove("hidden");
     } else {
       status.classList.remove("hidden");
       status.innerHTML = "Зарегистрируйтесь, чтобы оформлять заказы и видеть историю покупок.";
       form.classList.remove("hidden");
+      if (title) title.textContent = "Регистрация";
+      if (submit) submit.textContent = "Зарегистрироваться / войти";
       if (actions) actions.classList.add("hidden");
     }
   }
@@ -740,3 +806,4 @@ renderProducts();
 renderCart();
 updateCartCount();
 updateProfileNav();
+bootstrapFromApi();
