@@ -1,10 +1,10 @@
 # Food Court Armenia Backend
 
-Backend сделан на Node.js + Express + MongoDB.
+Backend сделан на Node.js + Express + SQLite.
 
 ## 1. Установить Node.js
 
-Скачай LTS версию:
+Скачай LTS-версию:
 
 https://nodejs.org/
 
@@ -15,35 +15,36 @@ node -v
 npm -v
 ```
 
-## 2. Установить MongoDB
+Если PowerShell блокирует `npm`, используй:
 
-Вариант для обучения:
-
-```text
-MongoDB Community Server
-mongodb://127.0.0.1:27017/food-court-armenia
+```powershell
+npm.cmd -v
 ```
 
-Или можно использовать MongoDB Atlas и вставить ссылку в `.env`.
-
-## 3. Создать .env
+## 2. Создать .env
 
 Скопируй `.env.example` в `.env`:
 
-```bash
+```powershell
 copy .env.example .env
 ```
 
-## 4. Установить зависимости
+По умолчанию SQLite-база хранится в файле:
 
-```bash
-npm install
+```text
+food-court.sqlite
 ```
 
-## 5. Запустить сайт с backend
+## 3. Установить зависимости
 
-```bash
-npm start
+```powershell
+npm.cmd install
+```
+
+## 4. Запустить сайт с backend
+
+```powershell
+npm.cmd start
 ```
 
 Открыть:
@@ -52,10 +53,10 @@ npm start
 http://localhost:3000
 ```
 
-## Что хранится в MongoDB
+## Что хранится в SQLite
 
 - `products` - товары
 - `users` - зарегистрированные пользователи
 - `orders` - заказы
 
-Frontend продолжает работать через `localStorage`, если открыть HTML напрямую. Если открыть сайт через `http://localhost:3000`, данные синхронизируются с MongoDB.
+Frontend продолжает работать через `localStorage`, если открыть HTML напрямую. Если открыть сайт через `http://localhost:3000`, данные синхронизируются с SQLite.
