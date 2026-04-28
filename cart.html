@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина - Food Court Armenia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">FC</span><span>Food Court Armenia<small>ваш заказ</small></span></a>
+    <div class="search"><span>⌕</span><input data-search type="search" placeholder="Добавьте еще блюдо из меню"></div>
+    <nav class="top-actions"><a class="pill" href="menu.html">🍽️ Меню</a><a class="pill cart-link active" href="cart.html">🛒 <span data-cart-count class="cart-count">0</span></a><a class="pill" href="profile.html">👤 Профиль</a></nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar"><a class="side-link" href="index.html">🏠 Главная</a><a class="side-link" href="menu.html">🍽️ Меню</a><a class="side-link" href="offers.html">🎁 Акции</a><a class="side-link active" href="cart.html">🛒 Корзина</a><a class="side-link" href="profile.html">👤 Профиль</a><a class="side-link" href="contacts.html">☎ Контакты</a><a class="side-link" href="admin.html">⚙ Админ</a></aside>
+    <main>
+      <div class="page-title"><h1>Корзина</h1><p>Проверьте заказ, измените количество или удалите позиции перед оформлением.</p></div>
+      <div class="cart-layout">
+        <section class="panel" data-cart-list></section>
+        <aside class="panel"><h2>Итог заказа</h2><div data-cart-summary></div></aside>
+      </div>
+      <section class="section">
+        <div class="section-head"><div><h2>Добавить к заказу</h2><p>Популярные блюда, которые часто берут вместе.</p></div></div>
+        <div class="product-grid" data-products="popular"></div>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ панель - Food Court Armenia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">FC</span><span>Food Court Armenia<small>админ панель</small></span></a>
+    <div class="search"><span>⌕</span><input data-search type="search" placeholder="Поиск по товарам"></div>
+    <nav class="top-actions"><a class="pill" href="menu.html">🍽️ Меню</a><a class="pill cart-link" href="cart.html">🛒 <span data-cart-count class="cart-count">0</span></a></nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar"><a class="side-link" href="index.html">🏠 Главная</a><a class="side-link" href="menu.html">🍽️ Меню</a><a class="side-link" href="contacts.html">☎ Контакты</a><a class="side-link active" href="admin.html">⚙ Админ</a></aside>
+    <main>
+      <div class="page-title"><h1>Админ панель</h1><p>Пароль для демо-входа: admin123. Все изменения сохраняются в localStorage.</p></div>
+      <form class="panel form" data-admin-login>
+        <label>Пароль<input name="password" type="password" placeholder="Введите пароль" required></label>
+        <button class="btn" type="submit">Войти</button>
+      </form>
+      <section class="admin-grid hidden" data-admin-workspace>
+        <div class="panel">
+          <h2>Добавить / изменить товар</h2>
+          <form class="form" data-admin-form>
+            <input name="id" type="hidden">
+            <label>Название<input name="name" required></label>
+            <label>Цена AMD<input name="price" type="number" min="1" required></label>
+            <label>Категория<select name="category" required><option value="pizza">Пиццы</option><option value="burger">Бургеры</option><option value="shawarma">Шаурма</option><option value="sushi">Роллы / Суши</option><option value="drink">Напитки</option><option value="combo">Комбо</option></select></label>
+            <label>Фото URL<input name="image" type="url" required></label>
+            <label>Бейдж<input name="badge" placeholder="Хит, -20%, New"></label>
+            <label>Описание<textarea name="description" required></textarea></label>
+            <label><input name="popular" type="checkbox"> Показывать в популярных</label>
+            <button class="btn" type="submit">Сохранить товар</button>
+          </form>
+        </div>
+        <aside class="panel">
+          <h2>Товары</h2>
+          <div class="admin-list" data-admin-list></div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

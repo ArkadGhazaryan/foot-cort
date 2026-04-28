@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль - Food Court Armenia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">FC</span><span>Food Court Armenia<small>личный кабинет</small></span></a>
+    <div class="search"><span>⌕</span><input data-search type="search" placeholder="Поиск блюд"></div>
+    <nav class="top-actions"><a class="pill" href="menu.html">🍽️ Меню</a><a class="pill cart-link" href="cart.html">🛒 <span data-cart-count class="cart-count">0</span></a><a class="pill active" href="profile.html">👤 Профиль</a></nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar"><a class="side-link" href="index.html">🏠 Главная</a><a class="side-link" href="menu.html">🍽️ Меню</a><a class="side-link" href="cart.html">🛒 Корзина</a><a class="side-link active" href="profile.html">👤 Профиль</a><a class="side-link" href="contacts.html">☎ Контакты</a><a class="side-link" href="admin.html">⚙ Админ</a></aside>
+    <main>
+      <div class="page-title"><h1>Профиль</h1><p>Сохраните контакты и адрес, чтобы следующий заказ оформлялся быстрее.</p></div>
+      <div class="profile-grid">
+        <section class="panel">
+          <h2>Данные доставки</h2>
+          <form class="form" data-profile-form>
+            <label>Имя<input name="name" placeholder="Ваше имя"></label>
+            <label>Телефон<input name="phone" placeholder="+374"></label>
+            <label>Город<input name="city" placeholder="Ереван"></label>
+            <label>Адрес<textarea name="address" placeholder="Улица, дом, квартира, комментарий"></textarea></label>
+            <button class="btn" type="submit">Сохранить профиль</button>
+          </form>
+        </section>
+        <aside class="panel">
+          <h2>Приятные бонусы</h2>
+          <p>После регистрации гости получают персональные предложения, бесплатную доставку от 8000 AMD и быстрый повтор любимого заказа.</p>
+          <a class="btn" href="offers.html">Посмотреть акции</a>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

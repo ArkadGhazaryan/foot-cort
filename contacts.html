@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Контакты - Food Court Armenia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">FC</span><span>Food Court Armenia<small>мы рядом</small></span></a>
+    <div class="search"><span>⌕</span><input data-search type="search" placeholder="Поиск блюд"></div>
+    <nav class="top-actions"><a class="pill" href="menu.html">🍽️ Меню</a><a class="pill cart-link" href="cart.html">🛒 <span data-cart-count class="cart-count">0</span></a><a class="pill" href="profile.html">👤 Профиль</a></nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar"><a class="side-link" href="index.html">🏠 Главная</a><a class="side-link" href="menu.html">🍽️ Меню</a><a class="side-link" href="offers.html">🎁 Акции</a><a class="side-link active" href="contacts.html">☎ Контакты</a><a class="side-link" href="admin.html">⚙ Админ</a></aside>
+    <main>
+      <div class="page-title"><h1>Контакты</h1><p>Заказы, вопросы по доставке и предложения для партнеров.</p></div>
+      <div class="contact-grid">
+        <section class="panel">
+          <h2>Food Court Armenia</h2>
+          <p><strong>Телефон:</strong> +374 44 111 222</p>
+          <p><strong>Адрес:</strong> Ереван, ул. Туманяна 21</p>
+          <p><strong>График:</strong> каждый день 10:00 - 01:00</p>
+          <a class="btn" href="tel:+37444111222">Позвонить</a>
+        </section>
+        <aside class="panel">
+          <h2>Напишите нам</h2>
+          <form class="form">
+            <label>Имя<input placeholder="Ваше имя"></label>
+            <label>Email<input type="email" placeholder="mail@example.com"></label>
+            <label>Сообщение<textarea placeholder="Как мы можем помочь?"></textarea></label>
+            <button class="btn" type="button">Отправить</button>
+          </form>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

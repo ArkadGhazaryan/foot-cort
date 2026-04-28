@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Акции - Food Court Armenia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">FC</span><span>Food Court Armenia<small>горячие предложения</small></span></a>
+    <div class="search"><span>⌕</span><input data-search type="search" placeholder="Поиск блюд"></div>
+    <nav class="top-actions"><a class="pill active" href="offers.html">🔥 Акции</a><a class="pill cart-link" href="cart.html">🛒 <span data-cart-count class="cart-count">0</span></a><a class="pill" href="profile.html">👤 Профиль</a></nav>
+  </header>
+  <div class="layout">
+    <aside class="sidebar"><a class="side-link" href="index.html">🏠 Главная</a><a class="side-link" href="menu.html">🍽️ Меню</a><a class="side-link" href="pizzas.html">🍕 Пиццы</a><a class="side-link" href="burgers.html">🍔 Бургеры</a><a class="side-link active" href="offers.html">🎁 Акции</a><a class="side-link" href="contacts.html">☎ Контакты</a><a class="side-link" href="admin.html">⚙ Админ</a></aside>
+    <main>
+      <div class="page-title"><h1>Акции</h1><p>Собрали предложения, которые делают заказ еще приятнее.</p></div>
+      <section class="offers-grid">
+        <article class="offer"><h3>Первый заказ -30%</h3><p>Скидка применяется на блюда из меню при заказе от 5000 AMD.</p><a class="btn secondary" href="menu.html">Выбрать блюда</a></article>
+        <article class="offer"><h3>Бесплатная доставка</h3><p>Для заказов от 8000 AMD по Еревану доставка за наш счет.</p><a class="btn secondary" href="cart.html">В корзину</a></article>
+      </section>
+      <section class="section">
+        <div class="section-head"><div><h2>Акционные блюда</h2><p>Позиции с лучшими ценами сегодня.</p></div></div>
+        <div class="product-grid" data-products="popular"></div>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

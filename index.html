@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Court Armenia - доставка еды</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">FC</span>
+      <span>Food Court Armenia<small>быстрая доставка в <span data-city-label>Ереван</span></small></span>
+    </a>
+    <div class="search"><span>⌕</span><input data-search type="search" placeholder="Найти пиццу, бургер, роллы..."></div>
+    <nav class="top-actions">
+      <button class="pill" data-open-city>📍 Адрес</button>
+      <a class="pill phone" href="tel:+37444111222">☎ +374 44 111 222</a>
+      <a class="pill" href="offers.html">🔥 Акции</a>
+      <a class="pill cart-link" href="cart.html">🛒 <span data-cart-count class="cart-count">0</span></a>
+      <a class="pill" href="profile.html">👤 Профиль</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="side-link active" href="index.html">🏠 Главная</a>
+      <a class="side-link" href="menu.html">🍽️ Меню</a>
+      <a class="side-link" href="pizzas.html">🍕 Пиццы</a>
+      <a class="side-link" href="burgers.html">🍔 Бургеры</a>
+      <a class="side-link" href="shawarma.html">🌯 Шаурма</a>
+      <a class="side-link" href="sushi.html">🍣 Роллы / Суши</a>
+      <a class="side-link" href="drinks.html">🥤 Напитки</a>
+      <a class="side-link" href="offers.html">🎁 Акции</a>
+      <a class="side-link" href="contacts.html">☎ Контакты</a>
+      <a class="side-link" href="admin.html">⚙ Админ</a>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Скидка 30% на первый заказ</span>
+          <h1>Горячая еда приезжает быстрее, чем вы успеете проголодаться</h1>
+          <p>Пиццы из печи, бургеры с сочной котлетой, свежие роллы, шаурма и напитки для вкусного вечера дома или в офисе.</p>
+          <div class="hero-actions">
+            <a class="btn" href="menu.html">Смотреть меню</a>
+            <a class="btn secondary" href="offers.html">Все акции</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=90" alt="Сочная еда Food Court Armenia">
+          <div class="discount">-30%</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Часто заказывают</h2>
+            <p>Любимые позиции гостей Food Court Armenia: яркие, сытные и всегда свежие.</p>
+          </div>
+          <div class="filters">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="pizza">Пиццы</button>
+            <button class="filter-btn" data-filter="burger">Бургеры</button>
+            <button class="filter-btn" data-filter="sushi">Суши</button>
+          </div>
+        </div>
+        <div class="product-grid" data-products="popular"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" data-city-modal>
+    <div class="modal-card">
+      <h2>Куда доставить заказ?</h2>
+      <p>Выберите город и адрес, чтобы мы показали актуальную доставку.</p>
+      <form class="form">
+        <label>Город<input name="city" value="Ереван" required></label>
+        <label>Адрес<input name="address" placeholder="Улица, дом, квартира" required></label>
+        <button class="btn" type="submit">Сохранить адрес</button>
+        <button class="btn secondary" type="button" data-close-modal>Позже</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="cookie" data-cookie>
+    <span>Мы используем cookies, чтобы корзина, адрес и любимые блюда сохранялись на этом устройстве.</span>
+    <button class="btn">Понятно</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

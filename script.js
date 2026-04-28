@@ -1,0 +1,379 @@
+const DEFAULT_PRODUCTS = [
+  { id: "pizza-ararat", name: "Пицца Арарат", category: "pizza", price: 3900, image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=900&q=85", badge: "-20%", popular: true, description: "Сочная пицца с пепперони, моцареллой, томатами и армянскими травами." },
+  { id: "pizza-creamy", name: "Сливочная курица", category: "pizza", price: 4300, image: "https://images.unsplash.com/photo-1594007654729-407eedc4be65?auto=format&fit=crop&w=900&q=85", badge: "Хит", popular: true, description: "Нежная курица, грибы, сливочный соус и много сыра." },
+  { id: "burger-yerevan", name: "Yerevan Burger", category: "burger", price: 2800, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85", badge: "New", popular: true, description: "Говяжья котлета, сыр чеддер, карамелизированный лук и фирменный соус." },
+  { id: "burger-double", name: "Double Lava", category: "burger", price: 3500, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=85", badge: "XL", popular: false, description: "Двойная котлета, сыр, хрустящий салат и острый красный соус." },
+  { id: "shawarma-classic", name: "Шаурма Классик", category: "shawarma", price: 1900, image: "https://images.unsplash.com/photo-1662116765994-1e4200c43589?auto=format&fit=crop&w=900&q=85", badge: "Топ", popular: true, description: "Курица гриль, овощи, картофель фри и чесночный соус в лаваше." },
+  { id: "shawarma-cheese", name: "Сырная шаурма", category: "shawarma", price: 2300, image: "https://images.unsplash.com/photo-1633321702518-7feccafb94d5?auto=format&fit=crop&w=900&q=85", badge: "Cheese", popular: false, description: "Много сыра, курица, свежие овощи и мягкий соус." },
+  { id: "sushi-salmon", name: "Сет Salmon Fresh", category: "sushi", price: 5600, image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=85", badge: "24 шт", popular: true, description: "Роллы с лососем, сливочным сыром, огурцом и кунжутом." },
+  { id: "sushi-dragon", name: "Dragon Roll", category: "sushi", price: 3100, image: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=900&q=85", badge: "Hot", popular: false, description: "Ролл с креветкой, угрем, авокадо и соусом унаги." },
+  { id: "drink-lemonade", name: "Гранатовый лимонад", category: "drink", price: 900, image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=85", badge: "Ice", popular: true, description: "Домашний лимонад с гранатом, лимоном, мятой и льдом." },
+  { id: "drink-cola", name: "Cola 0.5", category: "drink", price: 600, image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=900&q=85", badge: "Cold", popular: false, description: "Охлажденный газированный напиток к любому заказу." },
+  { id: "combo-family", name: "Комбо Family Court", category: "combo", price: 9900, image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=85", badge: "-30%", popular: true, description: "Пицца, два бургера, роллы и лимонад для большой компании." },
+  { id: "combo-lunch", name: "Бизнес ланч", category: "combo", price: 2600, image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85", badge: "до 16:00", popular: false, description: "Горячее блюдо, салат и напиток для быстрого вкусного обеда." }
+];
+
+const CATEGORY_LABELS = {
+  all: "Все",
+  pizza: "Пиццы",
+  burger: "Бургеры",
+  shawarma: "Шаурма",
+  sushi: "Роллы / Суши",
+  drink: "Напитки",
+  combo: "Комбо"
+};
+
+const STORAGE = {
+  products: "fca_products",
+  cart: "fca_cart",
+  profile: "fca_profile",
+  city: "fca_city",
+  cookies: "fca_cookies_ok",
+  admin: "fca_admin_ok"
+};
+
+let products = loadProducts();
+let cart = loadCart();
+let currentFilter = document.body.dataset.category || "all";
+
+function money(value) {
+  return new Intl.NumberFormat("ru-RU").format(value) + " AMD";
+}
+
+function loadProducts() {
+  const saved = localStorage.getItem(STORAGE.products);
+  if (saved) return JSON.parse(saved);
+  localStorage.setItem(STORAGE.products, JSON.stringify(DEFAULT_PRODUCTS));
+  return [...DEFAULT_PRODUCTS];
+}
+
+function saveProducts() {
+  localStorage.setItem(STORAGE.products, JSON.stringify(products));
+}
+
+function loadCart() {
+  return JSON.parse(localStorage.getItem(STORAGE.cart) || "{}");
+}
+
+function saveCart() {
+  localStorage.setItem(STORAGE.cart, JSON.stringify(cart));
+  updateCartCount();
+}
+
+function updateCartCount() {
+  const count = Object.values(cart).reduce((sum, item) => sum + item.qty, 0);
+  document.querySelectorAll("[data-cart-count]").forEach((node) => {
+    node.textContent = count;
+  });
+}
+
+function productCard(product) {
+  return `
+    <article class="product-card" data-product="${product.id}">
+      <img src="${product.image}" alt="${product.name}">
+      <span class="badge">${product.badge || CATEGORY_LABELS[product.category] || "Вкусно"}</span>
+      <div class="product-body">
+        <h3>${product.name}</h3>
+        <p>${product.description || "Свежая позиция Food Court Armenia."}</p>
+        <div class="buy-row">
+          <span class="price">${money(Number(product.price))}</span>
+          <button class="btn" data-add="${product.id}">В корзину</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function getSearchTerm() {
+  const input = document.querySelector("[data-search]");
+  return input ? input.value.trim().toLowerCase() : "";
+}
+
+function filteredProducts(base = products) {
+  const term = getSearchTerm();
+  return base.filter((product) => {
+    const byCategory = currentFilter === "all" || product.category === currentFilter;
+    const byText = !term || `${product.name} ${product.description}`.toLowerCase().includes(term);
+    return byCategory && byText;
+  });
+}
+
+function renderProducts() {
+  document.querySelectorAll("[data-products]").forEach((grid) => {
+    const mode = grid.dataset.products;
+    const base = mode === "popular" ? products.filter((product) => product.popular) : products;
+    const items = filteredProducts(base);
+    grid.innerHTML = items.length ? items.map(productCard).join("") : `<div class="empty">Ничего не найдено. Попробуйте другой запрос или категорию.</div>`;
+  });
+
+  document.querySelectorAll("[data-filter]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.filter === currentFilter);
+  });
+}
+
+function addToCart(id) {
+  const product = products.find((item) => item.id === id);
+  if (!product) return;
+  cart[id] = cart[id] || { id, qty: 0 };
+  cart[id].qty += 1;
+  saveCart();
+  renderCart();
+  toast(`${product.name} добавлен в корзину`);
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  saveCart();
+  renderCart();
+}
+
+function cartLines() {
+  return Object.values(cart)
+    .map((line) => {
+      const product = products.find((item) => item.id === line.id);
+      return product ? { ...product, qty: line.qty } : null;
+    })
+    .filter(Boolean);
+}
+
+function renderCart() {
+  const list = document.querySelector("[data-cart-list]");
+  const summary = document.querySelector("[data-cart-summary]");
+  if (!list && !summary) return;
+
+  const lines = cartLines();
+  const subtotal = lines.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
+  const delivery = subtotal > 8000 || subtotal === 0 ? 0 : 700;
+  const total = subtotal + delivery;
+
+  if (list) {
+    list.innerHTML = lines.length ? lines.map((item) => `
+      <div class="cart-item">
+        <img src="${item.image}" alt="${item.name}">
+        <div>
+          <strong>${item.name}</strong>
+          <p>${money(Number(item.price))}</p>
+        </div>
+        <div class="cart-controls">
+          <div class="qty">
+            <button class="icon-btn" data-qty="${item.id}" data-delta="-1">-</button>
+            <strong>${item.qty}</strong>
+            <button class="icon-btn" data-qty="${item.id}" data-delta="1">+</button>
+          </div>
+          <button class="pill" data-remove="${item.id}">Удалить</button>
+        </div>
+      </div>
+    `).join("") : `<div class="empty">Корзина пока пустая. Добавьте что-нибудь вкусное из меню.</div>`;
+  }
+
+  if (summary) {
+    summary.innerHTML = `
+      <div class="summary-row"><span>Товары</span><strong>${money(subtotal)}</strong></div>
+      <div class="summary-row"><span>Доставка</span><strong>${delivery ? money(delivery) : "Бесплатно"}</strong></div>
+      <div class="summary-row summary-total"><span>Итого</span><strong>${money(total)}</strong></div>
+      <button class="btn" style="width:100%;margin-top:16px">Оформить заказ</button>
+    `;
+  }
+}
+
+function toast(message) {
+  let node = document.querySelector(".toast");
+  if (!node) {
+    node = document.createElement("div");
+    node.className = "toast";
+    document.body.appendChild(node);
+  }
+  node.textContent = message;
+  node.classList.add("show");
+  window.setTimeout(() => node.classList.remove("show"), 1800);
+}
+
+function setupFilters() {
+  document.addEventListener("click", (event) => {
+    const filter = event.target.closest("[data-filter]");
+    if (filter) {
+      currentFilter = filter.dataset.filter;
+      renderProducts();
+    }
+
+    const add = event.target.closest("[data-add]");
+    if (add) addToCart(add.dataset.add);
+
+    const qty = event.target.closest("[data-qty]");
+    if (qty) changeQty(qty.dataset.qty, Number(qty.dataset.delta));
+
+    const remove = event.target.closest("[data-remove]");
+    if (remove) removeFromCart(remove.dataset.remove);
+  });
+
+  document.querySelectorAll("[data-search]").forEach((input) => {
+    input.addEventListener("input", renderProducts);
+  });
+}
+
+function setupCityModal() {
+  const modal = document.querySelector("[data-city-modal]");
+  if (!modal) return;
+  const savedCity = localStorage.getItem(STORAGE.city);
+  const openButtons = document.querySelectorAll("[data-open-city]");
+  const close = modal.querySelector("[data-close-modal]");
+  const form = modal.querySelector("form");
+
+  if (!savedCity) window.setTimeout(() => modal.classList.add("show"), 600);
+  openButtons.forEach((button) => button.addEventListener("click", () => modal.classList.add("show")));
+  close.addEventListener("click", () => modal.classList.remove("show"));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const city = form.city.value.trim();
+    const address = form.address.value.trim();
+    localStorage.setItem(STORAGE.city, `${city}, ${address}`);
+    document.querySelectorAll("[data-city-label]").forEach((node) => {
+      node.textContent = city || "Ереван";
+    });
+    modal.classList.remove("show");
+    toast("Адрес доставки сохранен");
+  });
+
+  document.querySelectorAll("[data-city-label]").forEach((node) => {
+    node.textContent = savedCity ? savedCity.split(",")[0] : "Ереван";
+  });
+}
+
+function setupCookie() {
+  const cookie = document.querySelector("[data-cookie]");
+  if (!cookie || localStorage.getItem(STORAGE.cookies)) return;
+  cookie.classList.add("show");
+  cookie.querySelector("button").addEventListener("click", () => {
+    localStorage.setItem(STORAGE.cookies, "1");
+    cookie.classList.remove("show");
+  });
+}
+
+function setupProfile() {
+  const form = document.querySelector("[data-profile-form]");
+  if (!form) return;
+  const profile = JSON.parse(localStorage.getItem(STORAGE.profile) || "{}");
+  Object.keys(profile).forEach((key) => {
+    if (form[key]) form[key].value = profile[key];
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+    localStorage.setItem(STORAGE.profile, JSON.stringify(data));
+    toast("Профиль сохранен");
+  });
+}
+
+function setupAdmin() {
+  const login = document.querySelector("[data-admin-login]");
+  const workspace = document.querySelector("[data-admin-workspace]");
+  const list = document.querySelector("[data-admin-list]");
+  const form = document.querySelector("[data-admin-form]");
+  if (!login || !workspace || !list || !form) return;
+
+  const unlock = () => {
+    login.classList.add("hidden");
+    workspace.classList.remove("hidden");
+    renderAdminList();
+  };
+
+  if (localStorage.getItem(STORAGE.admin) === "1") unlock();
+
+  login.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (login.password.value === "admin123") {
+      localStorage.setItem(STORAGE.admin, "1");
+      unlock();
+    } else {
+      toast("Пароль: admin123");
+    }
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+    const product = {
+      id: data.id || `product-${Date.now()}`,
+      name: data.name,
+      category: data.category,
+      price: Number(data.price),
+      image: data.image,
+      badge: data.badge || "New",
+      popular: data.popular === "on",
+      description: data.description
+    };
+    const index = products.findIndex((item) => item.id === product.id);
+    if (index >= 0) products[index] = product;
+    else products.push(product);
+    saveProducts();
+    form.reset();
+    renderAdminList();
+    renderProducts();
+    toast("Товар сохранен");
+  });
+
+  list.addEventListener("click", (event) => {
+    const edit = event.target.closest("[data-edit-product]");
+    const del = event.target.closest("[data-delete-product]");
+    if (edit) {
+      const product = products.find((item) => item.id === edit.dataset.editProduct);
+      if (!product) return;
+      Object.keys(product).forEach((key) => {
+        if (!form[key]) return;
+        if (form[key].type === "checkbox") form[key].checked = Boolean(product[key]);
+        else form[key].value = product[key];
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (del) {
+      products = products.filter((item) => item.id !== del.dataset.deleteProduct);
+      delete cart[del.dataset.deleteProduct];
+      saveProducts();
+      saveCart();
+      renderAdminList();
+      toast("Товар удален");
+    }
+  });
+
+  function renderAdminList() {
+    list.innerHTML = products.map((product) => `
+      <div class="admin-item">
+        <img src="${product.image}" alt="${product.name}">
+        <div>
+          <strong>${product.name}</strong><br>
+          <small>${CATEGORY_LABELS[product.category]} · ${money(Number(product.price))}</small>
+        </div>
+        <div>
+          <button class="icon-btn" data-edit-product="${product.id}" title="Изменить">✎</button>
+          <button class="icon-btn" data-delete-product="${product.id}" title="Удалить">×</button>
+        </div>
+      </div>
+    `).join("");
+  }
+}
+
+function markActiveNav() {
+  const file = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".side-link, .top-actions a").forEach((link) => {
+    const href = link.getAttribute("href");
+    if (href === file) link.classList.add("active");
+  });
+}
+
+setupFilters();
+setupCityModal();
+setupCookie();
+setupProfile();
+setupAdmin();
+markActiveNav();
+renderProducts();
+renderCart();
+updateCartCount();
