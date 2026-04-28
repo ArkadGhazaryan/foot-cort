@@ -18,19 +18,21 @@
       <div class="page-title"><h1>Профиль</h1><p>Сохраните контакты и адрес, чтобы следующий заказ оформлялся быстрее.</p></div>
       <div class="profile-grid">
         <section class="panel">
-          <h2>Данные доставки</h2>
+          <h2>Регистрация / профиль</h2>
+          <div class="empty hidden" data-profile-status></div>
           <form class="form" data-profile-form>
             <label>Имя<input name="name" placeholder="Ваше имя"></label>
             <label>Телефон<input name="phone" placeholder="+374"></label>
+            <label>Пароль<input name="password" type="password" placeholder="Минимум 4 символа"></label>
             <label>Город<input name="city" placeholder="Ереван"></label>
             <label>Адрес<textarea name="address" placeholder="Улица, дом, квартира, комментарий"></textarea></label>
-            <button class="btn" type="submit">Сохранить профиль</button>
+            <button class="btn" type="submit">Зарегистрироваться / войти</button>
+            <button class="btn secondary hidden" type="button" data-profile-logout>Выйти</button>
           </form>
         </section>
         <aside class="panel">
-          <h2>Приятные бонусы</h2>
-          <p>После регистрации гости получают персональные предложения, бесплатную доставку от 8000 AMD и быстрый повтор любимого заказа.</p>
-          <a class="btn" href="offers.html">Посмотреть акции</a>
+          <h2>Мои заказы</h2>
+          <div data-profile-orders class="admin-list"></div>
         </aside>
       </div>
     </main>

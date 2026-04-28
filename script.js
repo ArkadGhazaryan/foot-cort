@@ -27,6 +27,7 @@ const STORAGE = {
   products: "fca_products",
   cart: "fca_cart",
   profile: "fca_profile",
+  orders: "fca_orders",
   city: "fca_city",
   cookies: "fca_cookies_ok",
   admin: "fca_admin_ok"
@@ -79,6 +80,22 @@ function saveProducts() {
 
 function loadCart() {
   return JSON.parse(localStorage.getItem(STORAGE.cart) || "{}");
+}
+
+function loadProfile() {
+  return JSON.parse(localStorage.getItem(STORAGE.profile) || "{}");
+}
+
+function saveProfile(profile) {
+  localStorage.setItem(STORAGE.profile, JSON.stringify(profile));
+}
+
+function loadOrders() {
+  return JSON.parse(localStorage.getItem(STORAGE.orders) || "[]");
+}
+
+function saveOrders(orders) {
+  localStorage.setItem(STORAGE.orders, JSON.stringify(orders));
 }
 
 function saveCart() {
@@ -205,9 +222,56 @@ function renderCart() {
       <div class="summary-row"><span>Товары</span><strong>${money(subtotal)}</strong></div>
       <div class="summary-row"><span>Доставка</span><strong>${delivery ? money(delivery) : "Бесплатно"}</strong></div>
       <div class="summary-row summary-total"><span>Итого</span><strong>${money(total)}</strong></div>
-      <button class="btn" style="width:100%;margin-top:16px">Оформить заказ</button>
+      <button class="btn" data-checkout style="width:100%;margin-top:16px">Оформить заказ</button>
+      <p style="color:var(--muted);line-height:1.45">Для оформления нужен зарегистрированный профиль.</p>
     `;
   }
+}
+
+function createOrder() {
+  const lines = cartLines();
+  if (!lines.length) {
+    toast("Корзина пустая");
+    return;
+  }
+
+  const profile = loadProfile();
+  if (!profile.loggedIn || !profile.phone) {
+    toast("Сначала зарегистрируйтесь");
+    window.setTimeout(() => {
+      location.href = "profile.html";
+    }, 700);
+    return;
+  }
+
+  const subtotal = lines.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
+  const delivery = subtotal > 8000 ? 0 : 700;
+  const order = {
+    id: `FC-${Date.now()}`,
+    date: new Date().toLocaleString("ru-RU"),
+    status: "Новый заказ",
+    customer: {
+      name: profile.name,
+      phone: profile.phone,
+      city: profile.city,
+      address: profile.address
+    },
+    items: lines.map((item) => ({
+      id: item.id,
+      name: item.name,
+      qty: item.qty,
+      price: Number(item.price)
+    })),
+    total: subtotal + delivery
+  };
+  const orders = loadOrders();
+  orders.unshift(order);
+  saveOrders(orders);
+  cart = {};
+  saveCart();
+  renderCart();
+  renderProfileOrders();
+  toast("Заказ отправлен в админку");
 }
 
 function toast(message) {
@@ -238,6 +302,9 @@ function setupFilters() {
 
     const remove = event.target.closest("[data-remove]");
     if (remove) removeFromCart(remove.dataset.remove);
+
+    const checkout = event.target.closest("[data-checkout]");
+    if (checkout) createOrder();
   });
 
   document.querySelectorAll("[data-search]").forEach((input) => {
@@ -285,23 +352,76 @@ function setupCookie() {
 
 function setupProfile() {
   const form = document.querySelector("[data-profile-form]");
+  const status = document.querySelector("[data-profile-status]");
+  const logout = document.querySelector("[data-profile-logout]");
   if (!form) return;
-  const profile = JSON.parse(localStorage.getItem(STORAGE.profile) || "{}");
+  const profile = loadProfile();
   Object.keys(profile).forEach((key) => {
     if (form[key]) form[key].value = profile[key];
   });
+  renderProfileState();
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form).entries());
-    localStorage.setItem(STORAGE.profile, JSON.stringify(data));
-    toast("Профиль сохранен");
+    if (!data.name || !data.phone || !data.password || data.password.length < 4) {
+      toast("Заполните имя, телефон и пароль");
+      return;
+    }
+    saveProfile({ ...data, loggedIn: true, registeredAt: new Date().toISOString() });
+    renderProfileState();
+    renderProfileOrders();
+    toast("Вы вошли в профиль");
   });
+
+  if (logout) {
+    logout.addEventListener("click", () => {
+      const saved = loadProfile();
+      saveProfile({ ...saved, loggedIn: false });
+      renderProfileState();
+      toast("Вы вышли из профиля");
+    });
+  }
+
+  function renderProfileState() {
+    const saved = loadProfile();
+    if (!status) return;
+    if (saved.loggedIn) {
+      status.classList.remove("hidden");
+      status.innerHTML = `<strong>Вы вошли как ${saved.name || "гость"}</strong><br>${saved.phone || ""}<br>${saved.city || ""} ${saved.address || ""}`;
+      if (logout) logout.classList.remove("hidden");
+    } else {
+      status.classList.remove("hidden");
+      status.innerHTML = "Зарегистрируйтесь, чтобы оформлять заказы и видеть историю покупок.";
+      if (logout) logout.classList.add("hidden");
+    }
+  }
+}
+
+function renderProfileOrders() {
+  const holder = document.querySelector("[data-profile-orders]");
+  if (!holder) return;
+  const profile = loadProfile();
+  const orders = loadOrders().filter((order) => order.customer.phone && order.customer.phone === profile.phone);
+  holder.innerHTML = orders.length ? orders.map((order) => `
+    <div class="order-card">
+      <div class="order-top">
+        <div>
+          <strong>${order.id}</strong>
+          <span>${order.status}</span>
+        </div>
+        <strong>${money(order.total)}</strong>
+      </div>
+      <div class="order-meta">${order.date}</div>
+      <div class="order-items">${order.items.map((item) => `<span>${item.name} x${item.qty}</span>`).join("")}</div>
+    </div>
+  `).join("") : `<div class="empty">После оформления заказа он появится здесь.</div>`;
 }
 
 function setupAdmin() {
   const login = document.querySelector("[data-admin-login]");
   const workspace = document.querySelector("[data-admin-workspace]");
   const list = document.querySelector("[data-admin-list]");
+  const ordersList = document.querySelector("[data-admin-orders]");
   const form = document.querySelector("[data-admin-form]");
   const categorySelect = document.querySelector("[data-category-select]");
   if (!login || !workspace || !list || !form) return;
@@ -309,6 +429,7 @@ function setupAdmin() {
   const unlock = () => {
     login.classList.add("hidden");
     workspace.classList.remove("hidden");
+    renderAdminOrders();
     renderAdminList();
   };
 
@@ -403,6 +524,29 @@ function setupAdmin() {
     `).join("");
   }
 
+  function renderAdminOrders() {
+    if (!ordersList) return;
+    const orders = loadOrders();
+    ordersList.innerHTML = orders.length ? orders.map((order) => `
+      <div class="order-card is-new">
+        <div class="order-top">
+          <div>
+            <strong>${order.id}</strong>
+            <span>${order.status}</span>
+          </div>
+          <strong>${money(order.total)}</strong>
+        </div>
+        <div class="order-meta">
+          <span>${order.date}</span>
+          <span>${order.customer.name || "Клиент"}</span>
+          <span>${order.customer.phone || "без телефона"}</span>
+        </div>
+        <div class="order-address">${order.customer.city || ""} ${order.customer.address || ""}</div>
+        <div class="order-items">${order.items.map((item) => `<span>${item.name} x${item.qty}</span>`).join("")}</div>
+      </div>
+    `).join("") : `<div class="empty">Пока заказов нет.</div>`;
+  }
+
   function renderCategoryOptions(selected = categorySelect.value) {
     const categories = new Map(Object.entries(CATEGORY_LABELS));
     products.forEach((product) => {
@@ -429,6 +573,7 @@ setupFilters();
 setupCityModal();
 setupCookie();
 setupProfile();
+renderProfileOrders();
 setupAdmin();
 markActiveNav();
 renderProducts();

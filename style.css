@@ -556,6 +556,78 @@ h1 {
   border-radius: 14px;
 }
 
+.order-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: #fff5e5;
+  border: 1px solid rgba(230, 52, 42, 0.08);
+  border-left: 5px solid var(--red);
+  border-radius: 18px;
+}
+
+.order-card.is-new {
+  background: linear-gradient(135deg, #fff8ed, #fff0dd);
+}
+
+.order-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.order-top strong {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.order-top span {
+  display: inline-flex;
+  margin-top: 4px;
+  padding: 4px 8px;
+  color: #fff;
+  background: var(--red);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.order-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.order-meta span {
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+}
+
+.order-address {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.order-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.order-items span {
+  padding: 6px 9px;
+  color: var(--muted);
+  background: #fff;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
 .offer {
   min-height: 220px;
   padding: 26px;
