@@ -40,6 +40,32 @@ function money(value) {
   return new Intl.NumberFormat("ru-RU").format(value) + " AMD";
 }
 
+function categoryLabel(category) {
+  return CATEGORY_LABELS[category] || category;
+}
+
+function categorySlug(value) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replaceAll("ё", "е")
+    .replace(/[^a-zа-я0-9]+/gi, "-")
+    .replace(/^-+|-+$/g, "") || `category-${Date.now()}`;
+}
+
+function readImageFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.size) {
+      resolve("");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 function loadProducts() {
   const saved = localStorage.getItem(STORAGE.products);
   if (saved) return JSON.parse(saved);
@@ -71,7 +97,7 @@ function productCard(product) {
   return `
     <article class="product-card" data-product="${product.id}">
       <img src="${product.image}" alt="${product.name}">
-      <span class="badge">${product.badge || CATEGORY_LABELS[product.category] || "Вкусно"}</span>
+      <span class="badge">${product.badge || categoryLabel(product.category) || "Вкусно"}</span>
       <div class="product-body">
         <h3>${product.name}</h3>
         <p>${product.description || "Свежая позиция Food Court Armenia."}</p>
@@ -277,6 +303,7 @@ function setupAdmin() {
   const workspace = document.querySelector("[data-admin-workspace]");
   const list = document.querySelector("[data-admin-list]");
   const form = document.querySelector("[data-admin-form]");
+  const categorySelect = document.querySelector("[data-category-select]");
   if (!login || !workspace || !list || !form) return;
 
   const unlock = () => {
@@ -297,24 +324,37 @@ function setupAdmin() {
     }
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(form).entries());
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    const newCategory = data.newCategory.trim();
+    const category = newCategory ? categorySlug(newCategory) : data.category;
+    if (newCategory) CATEGORY_LABELS[category] = newCategory;
+    const index = products.findIndex((item) => item.id === data.id);
+    const existing = index >= 0 ? products[index] : null;
+    const uploadedImage = await readImageFile(formData.get("photoFile"));
+    const image = uploadedImage || data.image.trim() || existing?.image || "";
+    if (!image) {
+      toast("Добавьте фото: ссылку или файл");
+      return;
+    }
     const product = {
       id: data.id || `product-${Date.now()}`,
       name: data.name,
-      category: data.category,
+      category,
+      categoryName: newCategory || categoryLabel(category),
       price: Number(data.price),
-      image: data.image,
+      image,
       badge: data.badge || "New",
       popular: data.popular === "on",
       description: data.description
     };
-    const index = products.findIndex((item) => item.id === product.id);
     if (index >= 0) products[index] = product;
     else products.push(product);
     saveProducts();
     form.reset();
+    renderCategoryOptions(category);
     renderAdminList();
     renderProducts();
     toast("Товар сохранен");
@@ -331,6 +371,10 @@ function setupAdmin() {
         if (form[key].type === "checkbox") form[key].checked = Boolean(product[key]);
         else form[key].value = product[key];
       });
+      if (form.image && product.image.startsWith("data:image")) form.image.value = "";
+      if (form.photoFile) form.photoFile.value = "";
+      if (form.newCategory) form.newCategory.value = "";
+      renderCategoryOptions(product.category);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     if (del) {
@@ -349,7 +393,7 @@ function setupAdmin() {
         <img src="${product.image}" alt="${product.name}">
         <div>
           <strong>${product.name}</strong><br>
-          <small>${CATEGORY_LABELS[product.category]} · ${money(Number(product.price))}</small>
+          <small>${product.categoryName || categoryLabel(product.category)} · ${money(Number(product.price))}</small>
         </div>
         <div>
           <button class="icon-btn" data-edit-product="${product.id}" title="Изменить">✎</button>
@@ -358,6 +402,19 @@ function setupAdmin() {
       </div>
     `).join("");
   }
+
+  function renderCategoryOptions(selected = categorySelect.value) {
+    const categories = new Map(Object.entries(CATEGORY_LABELS));
+    products.forEach((product) => {
+      categories.set(product.category, product.categoryName || categoryLabel(product.category));
+    });
+    categorySelect.innerHTML = [...categories]
+      .map(([value, label]) => `<option value="${value}">${label}</option>`)
+      .join("");
+    categorySelect.value = selected;
+  }
+
+  renderCategoryOptions();
 }
 
 function markActiveNav() {

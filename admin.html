@@ -27,8 +27,10 @@
             <input name="id" type="hidden">
             <label>Название<input name="name" required></label>
             <label>Цена AMD<input name="price" type="number" min="1" required></label>
-            <label>Категория<select name="category" required><option value="pizza">Пиццы</option><option value="burger">Бургеры</option><option value="shawarma">Шаурма</option><option value="sushi">Роллы / Суши</option><option value="drink">Напитки</option><option value="combo">Комбо</option></select></label>
-            <label>Фото URL<input name="image" type="url" required></label>
+            <label>Категория<select name="category" data-category-select required><option value="pizza">Пиццы</option><option value="burger">Бургеры</option><option value="shawarma">Шаурма</option><option value="sushi">Роллы / Суши</option><option value="drink">Напитки</option><option value="combo">Комбо</option></select></label>
+            <label>Новая категория<input name="newCategory" placeholder="Например: Салаты или Десерты"></label>
+            <label>Фото URL<input name="image" type="url" placeholder="https://..."></label>
+            <label>Загрузить фото<input name="photoFile" type="file" accept="image/*"></label>
             <label>Бейдж<input name="badge" placeholder="Хит, -20%, New"></label>
             <label>Описание<textarea name="description" required></textarea></label>
             <label><input name="popular" type="checkbox"> Показывать в популярных</label>
