@@ -1,7 +1,6 @@
 require("dotenv").config();
 
 const path = require("path");
-const fs = require("fs");
 const express = require("express");
 const cors = require("cors");
 const { DatabaseSync } = require("node:sqlite");
@@ -69,18 +68,6 @@ function replaceAll(table, records, idField) {
   }
 }
 
-function seedProducts() {
-  const count = db.prepare("SELECT COUNT(*) AS count FROM products").get().count;
-  if (count > 0) return;
-
-  const file = path.join(__dirname, "products.json");
-  if (!fs.existsSync(file)) return;
-
-  const products = JSON.parse(fs.readFileSync(file, "utf8"));
-  replaceAll("products", products, "id");
-  console.log(`Seeded ${products.length} products`);
-}
-
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, db: true, storage: "sqlite", file: SQLITE_FILE });
 });
@@ -146,7 +133,6 @@ app.use((error, req, res, next) => {
 
 function start() {
   initDb();
-  seedProducts();
   console.log(`SQLite connected: ${SQLITE_FILE}`);
 
   app.listen(PORT, () => {
