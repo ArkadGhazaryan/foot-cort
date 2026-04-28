@@ -27,6 +27,7 @@ const STORAGE = {
   products: "fca_products",
   cart: "fca_cart",
   profile: "fca_profile",
+  users: "fca_users",
   orders: "fca_orders",
   city: "fca_city",
   cookies: "fca_cookies_ok",
@@ -90,6 +91,40 @@ function saveProfile(profile) {
   localStorage.setItem(STORAGE.profile, JSON.stringify(profile));
 }
 
+function loadUsers() {
+  return JSON.parse(localStorage.getItem(STORAGE.users) || "[]");
+}
+
+function saveUsers(users) {
+  localStorage.setItem(STORAGE.users, JSON.stringify(users));
+}
+
+function upsertUser(profile) {
+  if (!profile.phone) return;
+  const users = loadUsers();
+  const index = users.findIndex((user) => user.phone === profile.phone);
+  const previous = index >= 0 ? users[index] : {};
+  const user = {
+    ...previous,
+    name: profile.name,
+    phone: profile.phone,
+    password: profile.password,
+    city: profile.city,
+    address: profile.address,
+    discount: Number(previous.discount || profile.discount || 0),
+    registeredAt: previous.registeredAt || profile.registeredAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  if (index >= 0) users[index] = user;
+  else users.unshift(user);
+  saveUsers(users);
+}
+
+function getUserDiscount(phone) {
+  const user = loadUsers().find((item) => item.phone === phone);
+  return Math.max(0, Math.min(90, Number(user?.discount || 0)));
+}
+
 function loadOrders() {
   return JSON.parse(localStorage.getItem(STORAGE.orders) || "[]");
 }
@@ -107,6 +142,16 @@ function updateCartCount() {
   const count = Object.values(cart).reduce((sum, item) => sum + item.qty, 0);
   document.querySelectorAll("[data-cart-count]").forEach((node) => {
     node.textContent = count;
+  });
+}
+
+function updateProfileNav() {
+  const profile = loadProfile();
+  document.querySelectorAll('a[href="profile.html"]').forEach((link) => {
+    if (!link.classList.contains("pill")) return;
+    link.innerHTML = profile.loggedIn && profile.name
+      ? `👤 ${profile.name}`
+      : "👤 Профиль";
   });
 }
 
@@ -195,7 +240,10 @@ function renderCart() {
   const lines = cartLines();
   const subtotal = lines.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
   const delivery = subtotal > 8000 || subtotal === 0 ? 0 : 700;
-  const total = subtotal + delivery;
+  const profile = loadProfile();
+  const discountPercent = profile.loggedIn ? getUserDiscount(profile.phone) : 0;
+  const discount = Math.round(subtotal * discountPercent / 100);
+  const total = subtotal - discount + delivery;
 
   if (list) {
     list.innerHTML = lines.length ? lines.map((item) => `
@@ -220,6 +268,7 @@ function renderCart() {
   if (summary) {
     summary.innerHTML = `
       <div class="summary-row"><span>Товары</span><strong>${money(subtotal)}</strong></div>
+      ${discount ? `<div class="summary-row"><span>Ваша скидка ${discountPercent}%</span><strong>-${money(discount)}</strong></div>` : ""}
       <div class="summary-row"><span>Доставка</span><strong>${delivery ? money(delivery) : "Бесплатно"}</strong></div>
       <div class="summary-row summary-total"><span>Итого</span><strong>${money(total)}</strong></div>
       <button class="btn" data-checkout style="width:100%;margin-top:16px">Оформить заказ</button>
@@ -243,8 +292,11 @@ function createOrder() {
     }, 700);
     return;
   }
+  upsertUser(profile);
 
   const subtotal = lines.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
+  const discountPercent = getUserDiscount(profile.phone);
+  const discount = Math.round(subtotal * discountPercent / 100);
   const delivery = subtotal > 8000 ? 0 : 700;
   const order = {
     id: `FC-${Date.now()}`,
@@ -254,7 +306,8 @@ function createOrder() {
       name: profile.name,
       phone: profile.phone,
       city: profile.city,
-      address: profile.address
+      address: profile.address,
+      discount: discountPercent
     },
     items: lines.map((item) => ({
       id: item.id,
@@ -262,7 +315,9 @@ function createOrder() {
       qty: item.qty,
       price: Number(item.price)
     })),
-    total: subtotal + delivery
+    subtotal,
+    discount,
+    total: subtotal - discount + delivery
   };
   const orders = loadOrders();
   orders.unshift(order);
@@ -353,12 +408,15 @@ function setupCookie() {
 function setupProfile() {
   const form = document.querySelector("[data-profile-form]");
   const status = document.querySelector("[data-profile-status]");
+  const actions = document.querySelector("[data-profile-actions]");
+  const edit = document.querySelector("[data-profile-edit]");
   const logout = document.querySelector("[data-profile-logout]");
   if (!form) return;
   const profile = loadProfile();
   Object.keys(profile).forEach((key) => {
     if (form[key]) form[key].value = profile[key];
   });
+  if (profile.loggedIn) upsertUser(profile);
   renderProfileState();
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -367,9 +425,18 @@ function setupProfile() {
       toast("Заполните имя, телефон и пароль");
       return;
     }
-    saveProfile({ ...data, loggedIn: true, registeredAt: new Date().toISOString() });
+    const savedUser = loadUsers().find((user) => user.phone === data.phone);
+    const profileData = {
+      ...data,
+      discount: Number(savedUser?.discount || 0),
+      loggedIn: true,
+      registeredAt: savedUser?.registeredAt || new Date().toISOString()
+    };
+    saveProfile(profileData);
+    upsertUser(profileData);
     renderProfileState();
     renderProfileOrders();
+    updateProfileNav();
     toast("Вы вошли в профиль");
   });
 
@@ -378,7 +445,16 @@ function setupProfile() {
       const saved = loadProfile();
       saveProfile({ ...saved, loggedIn: false });
       renderProfileState();
+      renderProfileOrders();
+      updateProfileNav();
       toast("Вы вышли из профиля");
+    });
+  }
+
+  if (edit) {
+    edit.addEventListener("click", () => {
+      form.classList.remove("hidden");
+      if (actions) actions.classList.add("hidden");
     });
   }
 
@@ -388,11 +464,14 @@ function setupProfile() {
     if (saved.loggedIn) {
       status.classList.remove("hidden");
       status.innerHTML = `<strong>Вы вошли как ${saved.name || "гость"}</strong><br>${saved.phone || ""}<br>${saved.city || ""} ${saved.address || ""}`;
-      if (logout) logout.classList.remove("hidden");
+      if (saved.discount) status.innerHTML += `<br><strong>Персональная скидка: ${saved.discount}%</strong>`;
+      form.classList.add("hidden");
+      if (actions) actions.classList.remove("hidden");
     } else {
       status.classList.remove("hidden");
       status.innerHTML = "Зарегистрируйтесь, чтобы оформлять заказы и видеть историю покупок.";
-      if (logout) logout.classList.add("hidden");
+      form.classList.remove("hidden");
+      if (actions) actions.classList.add("hidden");
     }
   }
 }
@@ -400,8 +479,15 @@ function setupProfile() {
 function renderProfileOrders() {
   const holder = document.querySelector("[data-profile-orders]");
   if (!holder) return;
+  const panel = document.querySelector("[data-profile-orders-panel]");
   const profile = loadProfile();
   const orders = loadOrders().filter((order) => order.customer.phone && order.customer.phone === profile.phone);
+  if (!profile.loggedIn || !orders.length) {
+    if (panel) panel.classList.add("hidden");
+    holder.innerHTML = "";
+    return;
+  }
+  if (panel) panel.classList.remove("hidden");
   holder.innerHTML = orders.length ? orders.map((order) => `
     <div class="order-card">
       <div class="order-top">
@@ -414,7 +500,15 @@ function renderProfileOrders() {
       <div class="order-meta">${order.date}</div>
       <div class="order-items">${order.items.map((item) => `<span>${item.name} x${item.qty}</span>`).join("")}</div>
     </div>
-  `).join("") : `<div class="empty">После оформления заказа он появится здесь.</div>`;
+  `).join("") : "";
+}
+
+function userStats(user) {
+  const orders = loadOrders().filter((order) => order.customer.phone === user.phone);
+  return {
+    orders: orders.length,
+    spent: orders.reduce((sum, order) => sum + Number(order.total || 0), 0)
+  };
 }
 
 function setupAdmin() {
@@ -422,6 +516,8 @@ function setupAdmin() {
   const workspace = document.querySelector("[data-admin-workspace]");
   const list = document.querySelector("[data-admin-list]");
   const ordersList = document.querySelector("[data-admin-orders]");
+  const usersList = document.querySelector("[data-admin-users]");
+  const userStatsBox = document.querySelector("[data-admin-user-stats]");
   const form = document.querySelector("[data-admin-form]");
   const categorySelect = document.querySelector("[data-category-select]");
   if (!login || !workspace || !list || !form) return;
@@ -429,6 +525,7 @@ function setupAdmin() {
   const unlock = () => {
     login.classList.add("hidden");
     workspace.classList.remove("hidden");
+    renderAdminUsers();
     renderAdminOrders();
     renderAdminList();
   };
@@ -508,6 +605,28 @@ function setupAdmin() {
     }
   });
 
+  if (usersList) {
+    usersList.addEventListener("click", (event) => {
+      const saveDiscount = event.target.closest("[data-save-discount]");
+      if (!saveDiscount) return;
+      const phone = saveDiscount.dataset.saveDiscount;
+      const input = usersList.querySelector(`[data-discount-phone="${phone}"]`);
+      const users = loadUsers();
+      const user = users.find((item) => item.phone === phone);
+      if (!user || !input) return;
+      user.discount = Math.max(0, Math.min(90, Number(input.value || 0)));
+      saveUsers(users);
+      const profile = loadProfile();
+      if (profile.phone === phone) {
+        saveProfile({ ...profile, discount: user.discount });
+        updateProfileNav();
+        renderCart();
+      }
+      renderAdminUsers();
+      toast("Скидка сохранена");
+    });
+  }
+
   function renderAdminList() {
     list.innerHTML = products.map((product) => `
       <div class="admin-item">
@@ -547,6 +666,47 @@ function setupAdmin() {
     `).join("") : `<div class="empty">Пока заказов нет.</div>`;
   }
 
+  function renderAdminUsers() {
+    if (!usersList || !userStatsBox) return;
+    const users = loadUsers();
+    const today = new Date().toLocaleDateString("ru-RU");
+    const todayCount = users.filter((user) => (
+      new Date(user.registeredAt).toLocaleDateString("ru-RU") === today
+    )).length;
+    const totalSpent = users.reduce((sum, user) => sum + userStats(user).spent, 0);
+
+    userStatsBox.innerHTML = `
+      <div class="stat-card"><strong>${users.length}</strong><span>Всего клиентов</span></div>
+      <div class="stat-card"><strong>${todayCount}</strong><span>Сегодня</span></div>
+      <div class="stat-card"><strong>${money(totalSpent)}</strong><span>Выручка клиентов</span></div>
+    `;
+
+    usersList.innerHTML = users.length ? users.map((user) => {
+      const stats = userStats(user);
+      return `
+        <div class="user-card">
+          <div class="user-main">
+            <div>
+              <strong>${user.name || "Клиент"}</strong>
+              <span>${user.phone || "без телефона"}</span>
+            </div>
+            <div class="user-money">${money(stats.spent)}</div>
+          </div>
+          <div class="order-meta">
+            <span>${user.city || "город не указан"}</span>
+            <span>${user.address || "адрес не указан"}</span>
+            <span>Регистрация: ${new Date(user.registeredAt).toLocaleDateString("ru-RU")}</span>
+            <span>Заказов: ${stats.orders}</span>
+          </div>
+          <div class="discount-row">
+            <label>Скидка % <input data-discount-phone="${user.phone}" type="number" min="0" max="90" value="${Number(user.discount || 0)}"></label>
+            <button class="btn" type="button" data-save-discount="${user.phone}">Сохранить скидку</button>
+          </div>
+        </div>
+      `;
+    }).join("") : `<div class="empty">Пока никто не зарегистрировался.</div>`;
+  }
+
   function renderCategoryOptions(selected = categorySelect.value) {
     const categories = new Map(Object.entries(CATEGORY_LABELS));
     products.forEach((product) => {
@@ -579,3 +739,4 @@ markActiveNav();
 renderProducts();
 renderCart();
 updateCartCount();
+updateProfileNav();

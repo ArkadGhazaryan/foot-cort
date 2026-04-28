@@ -455,6 +455,13 @@ h1 {
   box-shadow: var(--soft-shadow);
 }
 
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
 .cart-item {
   display: grid;
   grid-template-columns: 96px 1fr auto;
@@ -537,6 +544,34 @@ h1 {
   gap: 12px;
   max-height: 620px;
   overflow: auto;
+}
+
+.admin-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  padding: 14px;
+  background: #fff5e5;
+  border-radius: 18px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 24px;
+}
+
+.stat-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .admin-item {
@@ -626,6 +661,54 @@ h1 {
   border-radius: 999px;
   font-size: 13px;
   font-weight: 800;
+}
+
+.user-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: #fff5e5;
+  border: 1px solid rgba(230, 52, 42, 0.08);
+  border-radius: 18px;
+}
+
+.user-main,
+.discount-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.user-main strong {
+  display: block;
+  font-size: 19px;
+}
+
+.user-main span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.user-money {
+  font-size: 20px;
+  font-weight: 1000;
+  white-space: nowrap;
+}
+
+.discount-row label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 900;
+}
+
+.discount-row input {
+  width: 82px;
+  padding: 10px;
+  border: 1px solid rgba(128, 109, 97, 0.2);
+  border-radius: 14px;
 }
 
 .offer {
@@ -778,6 +861,13 @@ h1 {
 
   .cart-item {
     grid-template-columns: 76px 1fr;
+  }
+
+  .admin-stats,
+  .user-main,
+  .discount-row {
+    grid-template-columns: 1fr;
+    display: grid;
   }
 
   .cart-item img {
